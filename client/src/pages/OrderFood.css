@@ -1,45 +1,191 @@
 .order-bg {
   min-height: 100vh;
-  background: url('https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #f3efe7;
+  padding: 48px 24px;
+  position: relative;
 }
-.order-form {
-  background: rgba(255,255,255,0.97);
-  padding: 2rem 2.5rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  max-width: 600px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.order-row {
-  display: flex;
-  gap: 1rem;
-  width: 100%;
-  margin-bottom: 1.2rem;
-}
-.order-form input {
-  padding: 0.7rem;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  font-size: 1rem;
-  width: 100%;
-}
-.order-btn {
-  background: #0077b6;
-  color: #fff;
-  padding: 0.75rem 2rem;
-  border-radius: 6px;
-  border: none;
-  font-weight: bold;
-  font-size: 1.1rem;
+.order-back {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  border: 1px solid #d7d1c5;
+  background: white;
+  color: #7f2f22;
+  border-radius: 999px;
+  padding: 8px 14px;
   cursor: pointer;
-  transition: background 0.2s;
+  z-index: 2;
 }
-.order-btn:hover {
-  background: #d2691e;
+.order-layout {
+  max-width: 1050px;
+  margin: 24px auto 0;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+}
+.order-intro {
+  min-height: 520px;
+  border-radius: 18px;
+  padding: 36px 30px;
+  color: white;
+  background: linear-gradient(rgba(67,36,25,.82), rgba(67,36,25,.92)), url('https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80') center/cover;
+}
+.order-intro > span {
+  color: #ffc66b;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.order-intro h1 {
+  font-size: 44px;
+  margin: 12px 0 10px;
+}
+.order-intro p {
+  color: #ede7df;
+  line-height: 1.7;
+}
+.whatsapp-note {
+  margin-top: 180px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 12px;
+  padding: 14px;
+  background: rgba(255,255,255,.08);
+}
+.whatsapp-note strong, .whatsapp-note small {
+  display: block;
+}
+.whatsapp-note small {
+  margin-top: 4px;
+  color: #e5ded4;
+}
+.order-panel {
+  background: white;
+  border: 1px solid #e5dfd2;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 16px 44px rgba(72,54,37,.08);
+}
+.order-panel section {
+  padding-bottom: 22px;
+}
+.order-panel h2 {
+  font-size: 18px;
+  margin: 0 0 14px;
+}
+.order-item {
+  display: grid;
+  grid-template-columns: 1fr 150px auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.order-item select, .order-fields input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #ddd5c8;
+  border-radius: 9px;
+  background: white;
+  padding: 10px 12px;
+  color: #1f2937;
+}
+.quantity-control {
+  display: grid;
+  grid-template-columns: 38px 58px 38px;
+}
+.quantity-control button {
+  height: 46px;
+  border: 1px solid #ddd5c8;
+  background: #faf8f3;
+  cursor: pointer;
+}
+.quantity-control button:first-child {
+  border-radius: 9px 0 0 9px;
+}
+.quantity-control button:last-child {
+  border-radius: 0 9px 9px 0;
+}
+.quantity-control input {
+  width: 58px;
+  height: 46px;
+  text-align: center;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
+.remove-item {
+  border: 0;
+  background: #fff1f1;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+}
+.add-item {
+  border: 1px dashed #b99a74;
+  background: #fffaf2;
+  color: #7f2f22;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.order-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.full-field {
+  grid-column: 1 / -1;
+}
+.whatsapp-button {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  background: #168a4b;
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.whatsapp-button:hover {
+  background: #11733e;
+}
+.whatsapp-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+.whatsapp-button span {
+  margin-right: 8px;
+}
+@media (max-width: 800px) {
+  .order-page {
+    padding: 54px 14px 24px;
+  }
+  .order-layout {
+    grid-template-columns: 1fr;
+  }
+  .order-intro {
+    min-height: 220px;
+  }
+  .whatsapp-note {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .order-item {
+    grid-template-columns: 1fr 150px;
+  }
+  .remove-item {
+    grid-column: 1 / -1;
+  }
+  .order-fields {
+    grid-template-columns: 1fr;
+  }
+  .full-field {
+    grid-column: auto;
+  }
+  .order-intro h1 {
+    font-size: 34px;
+  }
 }

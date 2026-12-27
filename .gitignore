@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+server/.env
+
+# React build output
+client/build/
+
+# Local caches
+client/node_modules/.cache/
+server/node_modules/.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+tmp/
+coverage/
+.DS_Store

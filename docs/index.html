@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kishore Restaurant — Production Readiness Review</title>
+  <style>
+    :root {
+      --ink: #1f2937; --muted: #64748b; --line: #dbe3ec; --paper: #ffffff;
+      --nav: #172033; --accent: #b45309; --accent-soft: #fff7ed;
+      --danger: #b91c1c; --danger-soft: #fef2f2; --warning: #92400e;
+      --warning-soft: #fffbeb; --success: #166534; --success-soft: #f0fdf4;
+      --info: #1d4ed8; --info-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--ink); background: #f3f6fa; line-height: 1.55; }
+    .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+    nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--nav); color: #fff; padding: 24px 20px; }
+    nav h2 { font-size: 17px; margin: 0 0 6px; }
+    nav p { color: #cbd5e1; font-size: 12px; margin: 0 0 20px; }
+    nav a { display: block; color: #e5e7eb; text-decoration: none; padding: 8px 10px; border-radius: 6px; margin: 2px 0; font-size: 14px; }
+    nav a:hover { background: #263552; }
+    main { min-width: 0; }
+    .topbar { background: var(--paper); border-bottom: 1px solid var(--line); padding: 24px 40px; }
+    .topbar h1 { margin: 0 0 6px; font-size: 30px; }
+    .meta { color: var(--muted); font-size: 14px; }
+    .content { max-width: 1180px; margin: 0 auto; padding: 32px 40px 70px; }
+    section { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 28px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(31,41,55,.04); }
+    section > h2 { margin: -28px -28px 22px; padding: 18px 28px; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; font-size: 22px; }
+    h3 { margin-top: 24px; }
+    h4 { margin-bottom: 6px; }
+    p { margin: 8px 0; }
+    .verdict { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: center; background: var(--danger-soft); border: 2px solid #fecaca; border-radius: 10px; padding: 18px; }
+    .verdict strong { display: block; font-size: 24px; color: var(--danger); }
+    .badge { display: inline-block; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; }
+    .blocked { background: var(--danger-soft); color: var(--danger); }
+    .partial { background: var(--warning-soft); color: var(--warning); }
+    .ready { background: var(--success-soft); color: var(--success); }
+    .missing { background: #f1f5f9; color: #334155; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card { border: 1px solid var(--line); border-radius: 9px; padding: 16px; background: #fafbfc; }
+    .card strong { display: block; font-size: 26px; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; }
+    tr:nth-child(even) td { background: #fcfdfe; }
+    code, pre { font-family: Consolas, "Courier New", monospace; }
+    code { background: #f1f5f9; border-radius: 4px; padding: 2px 5px; }
+    pre { white-space: pre-wrap; background: #111827; color: #f8fafc; border-radius: 8px; padding: 16px; overflow-x: auto; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 5px 0; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { border-bottom: 1px solid #edf1f5; padding: 7px 2px; }
+    .checklist input { margin-right: 8px; }
+    .progress-wrap { background: #e5e7eb; border-radius: 999px; height: 12px; overflow: hidden; margin: 10px 0 18px; }
+    .progress { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+    .callout { border-left: 5px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 6px; }
+    .danger { border-left: 5px solid var(--danger); background: var(--danger-soft); padding: 12px 14px; border-radius: 6px; }
+    .architecture { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: center; text-align: center; }
+    .node { border: 1px solid var(--line); background: #f8fafc; border-radius: 8px; padding: 14px 8px; font-weight: 700; }
+    .arrow { color: var(--accent); font-size: 22px; }
+    .api { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; overflow: hidden; }
+    .api summary { cursor: pointer; padding: 12px 14px; background: #f8fafc; font-weight: 700; }
+    .api-body { padding: 14px; }
+    .method { display: inline-block; min-width: 58px; text-align: center; color: #fff; background: var(--info); border-radius: 4px; margin-right: 8px; padding: 2px 6px; }
+    .method.post { background: var(--success); }
+    .method.patch { background: var(--accent); }
+    .print-actions { position: fixed; right: 24px; bottom: 24px; z-index: 20; }
+    .print-actions button { border: 0; border-radius: 999px; background: var(--accent); color: #fff; padding: 12px 16px; cursor: pointer; box-shadow: 0 4px 16px rgba(180,83,9,.25); }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; }
+      .topbar, .content { padding-left: 20px; padding-right: 20px; }
+      .cards { grid-template-columns: 1fr; }
+      .verdict { grid-template-columns: 1fr; }
+      .architecture { grid-template-columns: 1fr; }
+    }
+    @media print {
+      nav, .print-actions { display: none; }
+      .shell { display: block; }
+      .topbar { padding: 12px 20px; }
+      .content { max-width: none; padding: 12px 20px; }
+      section { break-inside: avoid; box-shadow: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <h2>Kishore Restaurant</h2>
+    <p>Production Readiness Review<br>27 December 2026</p>
+    <a href="#summary">Executive summary</a>
+    <a href="#features">Feature inventory</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#api">API reference</a>
+    <a href="#blockers">Critical blockers</a>
+    <a href="#scorecard">Readiness scorecard</a>
+    <a href="#backlog">Gap backlog</a>
+    <a href="#deployment">Deployment checklist</a>
+    <a href="#runbook">Operations runbook</a>
+  </nav>
+
+  <main>
+    <header class="topbar">
+      <h1>Production Readiness Review</h1>
+      <div class="meta">Restaurant website · React 18 + Express 4 · Review date: 27 December 2026</div>
+    </header>
+
+    <div class="content">
+      <section id="summary">
+        <h2>Executive Summary</h2>
+        <div class="verdict">
+          <div><strong>NOT READY</strong><span class="badge blocked">Production blocked</span></div>
+          <div>
+            The application demonstrates a complete local prototype: users can view a menu, place orders, request bookings, and owners can inspect and update records. It is not suitable for real customer or operational use until persistent storage, secure authentication, server-side authorization, API validation, testing, and production operations are added.
+          </div>
+        </div>
+
+        <div class="cards" style="margin-top:16px">
+          <div class="card"><strong>2</strong>React/Express runtime areas</div>
+          <div class="card"><strong>6</strong>Core customer/admin feature areas</div>
+          <div class="card"><strong>15+</strong>Release-blocking gaps identified</div>
+        </div>
+
+        <h3>Immediate release decision</h3>
+        <ul>
+          <li><strong>Do not deploy public customer or owner data workflows.</strong></li>
+          <li><strong>Do not rely on the current records as a durable system of record.</strong></li>
+          <li><strong>Do not expose the existing owner password or dashboard directly.</strong></li>
+          <li>Use the app only for controlled local demonstrations until P0 gaps are resolved.</li>
+        </ul>
+      </section>
+
+      <section id="features">
+        <h2>Feature Inventory</h2>
+        <table>
+          <thead><tr><th>Feature</th><th>Route</th><th>Current behavior</th><th>Review status</th></tr></thead>
+          <tbody>
+            <tr><td>Restaurant landing page</td><td><code>/</code></td><td>English/Bengali display, address, phone, opening hours, navigation</td><td><span class="badge ready">Implemented locally</span></td></tr>
+            <tr><td>Language switch</td><td>Global</td><td>React state switches English/Bengali text</td><td><span class="badge partial">Partial</span></td></tr>
+            <tr><td>Table booking</td><td><code>/book</code></td><td>Name, date, and time submitted to the API</td><td><span class="badge partial">Prototype</span></td></tr>
+            <tr><td>Food order</td><td><code>/order</code></td><td>Multiple items, quantities, contact details, delivery address</td><td><span class="badge partial">Prototype</span></td></tr>
+            <tr><td>Menu</td><td><code>/menu</code></td><td>Menu descriptions, specialty text, prices, external images</td><td><span class="badge ready">Implemented locally</span></td></tr>
+            <tr><td>Customer login</td><td><code>/login</code></td><td>Email/password form with “coming soon” alert</td><td><span class="badge missing">Not implemented</span></td></tr>
+            <tr><td>Admin orders page</td><td><code>/admin/orders</code></td><td>Static table component receiving an empty array</td><td><span class="badge missing">Incomplete</span></td></tr>
+            <tr><td>Owner dashboard</td><td><code>/owner</code></td><td>Client-side password, order/booking lists, status and amount updates</td><td><span class="badge blocked">Unsafe for production</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Order functionality</h3>
+        <ul>
+          <li>Add/remove items and increase/decrease quantities.</li>
+          <li>Collect customer name, phone, optional email, postcode, village, and landmark.</li>
+          <li>Create a pending order with server-generated ID and timestamp.</li>
+          <li>List orders and update status/amount.</li>
+        </ul>
+        <div class="danger"><strong>Missing:</strong> payment, checkout, cancellation, notifications, inventory, tax, discount, receipt, and tracking workflows.</div>
+
+        <h3>Booking functionality</h3>
+        <ul><li>Submit name, date, time and update status/amount.</li></ul>
+        <div class="danger"><strong>Missing:</strong> availability checking, table capacity, duplicate/conflict prevention, deposits, reminders, cancellation, and calendar integration.</div>
+
+        <h3>Localization</h3>
+        <p>English/Bengali text is implemented in several React pages. Language is kept only in React state and does not persist. Dashboard and validation messages are not fully localized.</p>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <h3>Current runtime</h3>
+        <div class="architecture">
+          <div class="node">Customer / Owner Browser</div><div class="arrow">→</div>
+          <div class="node">React Client<br><small>3000 or 3001</small></div><div class="arrow">→</div>
+          <div class="node">Express API<br><small>5000</small></div>
+        </div>
+        <p style="text-align:center">The Express API stores all records in JavaScript arrays; no database connection is initialized. Unsplash media is loaded directly by the browser.</p>
+
+        <h3>Frontend</h3>
+        <ul>
+          <li>React 18 and React Router 6.</li>
+          <li>React state stores language and dashboard authentication.</li>
+          <li>Frontend calls <code>http://localhost:5000</code> directly.</li>
+          <li>External Unsplash image URLs supply menu and landing-page media.</li>
+        </ul>
+
+        <h3>Backend</h3>
+        <ul>
+          <li>Express 4 with JSON parsing and permissive CORS.</li>
+          <li>One in-memory array for orders and one for bookings.</li>
+          <li>Restarting or replacing the server process destroys all records.</li>
+          <li>Mongoose models exist but are not imported or used.</li>
+        </ul>
+
+        <h3>Production target</h3>
+        <div class="architecture">
+          <div class="node">Users</div><div class="arrow">→</div>
+          <div class="node">Static CDN / Frontend</div><div class="arrow">→</div>
+          <div class="node">TLS Reverse Proxy</div><div class="arrow">→</div>
+          <div class="node">Express Instances</div><div class="arrow">→</div>
+          <div class="node">Managed Database</div>
+        </div>
+
+        <h3>Architectural risks</h3>
+        <ul>
+          <li>No shared persistent state or horizontal scaling support.</li>
+          <li>No server-side trust boundary or session-based authorization.</li>
+          <li>Hardcoded local addresses prevent environment portability.</li>
+          <li>Customer personal data is held without retention controls.</li>
+          <li>No payment, queue, notification, or delivery integration.</li>
+        </ul>
+      </section>
+
+      <section id="api">
+        <h2>API Reference</h2>
+        <p>Local base URL: <code>http://localhost:5000</code></p>
+
+        <details class="api" open>
+          <summary><span class="method">GET</span><code>/</code></summary>
+          <div class="api-body"><p>Plain-text status: <code>Restaurant API running (in-memory DB)</code></p><p><strong>Gap:</strong> no formal liveness or readiness endpoint.</p></div>
+        </details>
+
+        <details class="api">
+          <summary><span class="method post">POST</span><code>/api/orders</code></summary>
+          <div class="api-body">
+            <p>Creates a pending order.</p>
+            <pre>{
+  "items": [{ "food": "Biryani", "quantity": 1 }],
+  "customerName": "Example Customer",
+  "phone": "9876543210",
+  "email": "customer@example.com",
+  "postcode": "713000",
+  "village": "Example Village",
+  "landmark": "Near Market"
+}</pre>
+            <p>Response: <code>201 Created</code>, including generated ID, pending status, and timestamp.</p>
+          </div>
+        </details>
+
+        <details class="api">
+          <summary><span class="method">GET</span><code>/api/orders</code></summary>
+          <div class="api-body">Returns all orders, newest first. No authentication or pagination.</div>
+        </details>
+
+        <details class="api">
+          <summary><span class="method patch">PATCH</span><code>/api/orders/:id</code></summary>
+          <div class="api-body"><p>Updates <code>status</code> and/or <code>amount</code>.</p><pre>{ "status": "Preparing", "amount": 180 }</pre><p>Returns <code>404</code> if the ID is unknown.</p></div>
+        </details>
+
+        <details class="api">
+          <summary><span class="method post">POST</span><code>/api/bookings</code></summary>
+          <div class="api-body"><pre>{ "name": "Example Customer", "date": "2026-12-28", "time": "19:30" }</pre><p>Creates a pending booking and returns <code>201 Created</code>.</p></div>
+        </details>
+
+        <details class="api">
+          <summary><span class="method">GET</span><code>/api/bookings</code></summary>
+          <div class="api-body">Returns all bookings, newest first. No authentication or pagination.</div>
+        </details>
+
+        <details class="api">
+          <summary><span class="method patch">PATCH</span><code>/api/bookings/:id</code></summary>
+          <div class="api-body">Updates <code>status</code> and/or <code>amount</code>. Unknown IDs return <code>404</code>.</div>
+        </details>
+
+        <h3>API security gaps</h3>
+        <ul>
+          <li>No authentication or authorization on read/write endpoints.</li>
+          <li>No rate limiting or origin allowlist.</li>
+          <li>No server-side schema validation or size limits.</li>
+          <li>No CSRF protection, idempotency, audit trail, or API versioning.</li>
+          <li>No pagination, filtering, structured error format, or trace IDs.</li>
+        </ul>
+      </section>
+
+      <section id="blockers">
+        <h2>Critical Production Blockers</h2>
+        <h3>1. Volatile data</h3>
+        <p>Orders and bookings disappear whenever the server restarts or is replaced.</p>
+
+        <h3>2. Unauthorized administrative actions</h3>
+        <p>Anyone who can reach the PATCH endpoints can modify records. Reading the owner password from source or JavaScript does not secure the dashboard.</p>
+
+        <h3>3. Client-side secrets and identity</h3>
+        <p><code>OWNER_PASSWORD</code> is compiled into the React bundle. Customer login is only a placeholder.</p>
+
+        <h3>4. Hardcoded production URLs</h3>
+        <p>Booking, order, dashboard, and update calls use <code>http://localhost:5000</code>.</p>
+
+        <h3>5. Permissive CORS</h3>
+        <p><code>app.use(cors())</code> allows cross-origin requests unless environment controls are introduced.</p>
+
+        <h3>6. No input safety</h3>
+        <p>The API accepts arbitrary bodies and does not reject missing fields, invalid quantities/dates, malformed text, or oversized values consistently.</p>
+
+        <h3>7. No formal tests</h3>
+        <p>There are no unit, integration, browser, security, or API test scripts configured.</p>
+
+        <h3>8. No production operations</h3>
+        <p>No health checks, metrics, centralized logs, alerting, backups, restore procedures, or graceful shutdown.</p>
+      </section>
+
+      <section id="scorecard">
+        <h2>Readiness Scorecard</h2>
+        <table>
+          <thead><tr><th>Area</th><th>Status</th><th>Production blocker?</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Customer UI</td><td><span class="badge partial">Partial</span></td><td>No</td><td>Core screens exist; external media and endpoint configuration need work.</td></tr>
+            <tr><td>Order workflow</td><td><span class="badge partial">Partial</span></td><td>Yes</td><td>No payment, validation, inventory, notifications, or persistence.</td></tr>
+            <tr><td>Booking workflow</td><td><span class="badge partial">Partial</span></td><td>Yes</td><td>No availability or capacity control.</td></tr>
+            <tr><td>Owner dashboard</td><td><span class="badge blocked">Prototype</span></td><td>Yes</td><td>Hardcoded password and no server authorization.</td></tr>
+            <tr><td>Authentication</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>Placeholder login and client-only owner gate.</td></tr>
+            <tr><td>Database</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>Only in-memory arrays.</td></tr>
+            <tr><td>API validation</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No server-side field and type validation.</td></tr>
+            <tr><td>Security headers</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No helmet, CSP, CORS allowlist, or secure-session configuration.</td></tr>
+            <tr><td>Testing</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No test suite or scripts found.</td></tr>
+            <tr><td>CI/CD</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No deployment workflow or pipeline.</td></tr>
+            <tr><td>Observability</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>Console logs only.</td></tr>
+            <tr><td>Backup/restore</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No persistent store or recovery process.</td></tr>
+            <tr><td>Deployment config</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No container, IaC, or hosting configuration.</td></tr>
+            <tr><td>Privacy/compliance</td><td><span class="badge missing">Missing</span></td><td>Yes</td><td>No PII retention or deletion controls.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>High-risk items</h3>
+        <ul>
+          <li>Public callers can read all customer phone numbers and delivery addresses.</li>
+          <li>External Unsplash media creates offline and availability dependencies.</li>
+          <li>Browser validation is not a server security control.</li>
+          <li>Datewise summaries are based on manually entered amounts, not a payment system.</li>
+          <li>No concurrency control, duplicate protection, or audit trail exists.</li>
+        </ul>
+
+        <h3>Medium-risk items</h3>
+        <ul>
+          <li>README claims MongoDB but runtime never uses MongoDB.</li>
+          <li>Mongoose schemas do not include the current <code>items</code> or <code>amount</code> fields.</li>
+          <li><code>/admin/orders</code> does not fetch live records.</li>
+          <li>No pagination means operational responses can grow indefinitely.</li>
+          <li>Some Bengali text and address/phone assumptions need review.</li>
+        </ul>
+      </section>
+
+      <section id="backlog">
+        <h2>Gap Backlog</h2>
+        <h3>P0 — Release blockers</h3>
+        <ul class="checklist" id="p0">
+          <li><label><input type="checkbox"> Add a managed persistent database and migrate order/booking writes.</label></li>
+          <li><label><input type="checkbox"> Implement server-side owner authentication and secure sessions.</label></li>
+          <li><label><input type="checkbox"> Protect order and booking read/write APIs with authorization.</label></li>
+          <li><label><input type="checkbox"> Add environment-based API URLs and remove localhost references.</label></li>
+          <li><label><input type="checkbox"> Add server-side request validation for all endpoints.</label></li>
+          <li><label><input type="checkbox"> Restrict CORS to approved frontend origins.</label></li>
+          <li><label><input type="checkbox"> Do not expose customer PII to unauthenticated callers.</label></li>
+          <li><label><input type="checkbox"> Add HTTPS/TLS at hosting or reverse-proxy layer.</label></li>
+          <li><label><input type="checkbox"> Add build, API, and end-to-end tests.</label></li>
+          <li><label><input type="checkbox"> Add CI/CD checks and deployment environments.</label></li>
+          <li><label><input type="checkbox"> Add database backups and a successful restore test.</label></li>
+          <li><label><input type="checkbox"> Add secrets management and remove the hardcoded password.</label></li>
+          <li><label><input type="checkbox"> Add liveness and readiness endpoints.</label></li>
+          <li><label><input type="checkbox"> Add centralized logs and basic alerting.</label></li>
+          <li><label><input type="checkbox"> Document PII/privacy retention and deletion behavior.</label></li>
+        </ul>
+
+        <h3>P1 — Operational requirements</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Add structured validation errors and an API error format.</label></li>
+          <li><label><input type="checkbox"> Add pagination, sorting, filtering, and stable timestamps.</label></li>
+          <li><label><input type="checkbox"> Add server-side status transition rules.</label></li>
+          <li><label><input type="checkbox"> Prevent invalid quantities, dates, times, and duplicate submissions.</label></li>
+          <li><label><input type="checkbox"> Add idempotency for order and booking creation.</label></li>
+          <li><label><input type="checkbox"> Add request limits and rate limiting.</label></li>
+          <li><label><input type="checkbox"> Add security headers and frontend CSP.</label></li>
+          <li><label><input type="checkbox"> Add audit logs for owner actions.</label></li>
+          <li><label><input type="checkbox"> Add graceful shutdown and uncaught error handling.</label></li>
+          <li><label><input type="checkbox"> Add database indexes and readiness checks.</label></li>
+          <li><label><input type="checkbox"> Add uptime, error, latency, and resource alerts.</label></li>
+          <li><label><input type="checkbox"> Replace or self-host external Unsplash media.</label></li>
+        </ul>
+
+        <h3>P2 — Product completeness</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Implement or remove customer login.</label></li>
+          <li><label><input type="checkbox"> Implement or remove the admin orders page.</label></li>
+          <li><label><input type="checkbox"> Add booking availability, capacity, and conflict prevention.</label></li>
+          <li><label><input type="checkbox"> Add tax, pricing, payment, cancellation, and refund behavior.</label></li>
+          <li><label><input type="checkbox"> Add order notifications and delivery assignment.</label></li>
+          <li><label><input type="checkbox"> Add menu/pricing management and inventory/sold-out states.</label></li>
+          <li><label><input type="checkbox"> Add receipts, order history, and account management.</label></li>
+          <li><label><input type="checkbox"> Add legal, privacy, terms, and analytics consent pages.</label></li>
+        </ul>
+        <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+        <div id="progressText" class="meta">0 checklist items reviewed</div>
+      </section>
+
+      <section id="deployment">
+        <h2>Production Deployment Checklist</h2>
+        <h3>Security and identity</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Replace hardcoded owner password.</label></li>
+          <li><label><input type="checkbox"> Implement secure login and server-side authorization.</label></li>
+          <li><label><input type="checkbox"> Configure HTTPS and trusted proxy settings.</label></li>
+          <li><label><input type="checkbox"> Restrict CORS to frontend origins.</label></li>
+          <li><label><input type="checkbox"> Validate every request field.</label></li>
+          <li><label><input type="checkbox"> Add rate limits and security headers/CSP.</label></li>
+          <li><label><input type="checkbox"> Run dependency and vulnerability scans.</label></li>
+        </ul>
+
+        <h3>Data</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Create managed database and run migrations.</label></li>
+          <li><label><input type="checkbox"> Align Mongoose schemas with the actual API models.</label></li>
+          <li><label><input type="checkbox"> Add constraints, indexes, encryption, and TLS.</label></li>
+          <li><label><input type="checkbox"> Configure and test backups/point-in-time recovery.</label></li>
+          <li><label><input type="checkbox"> Document PII retention and deletion.</label></li>
+        </ul>
+
+        <h3>Build and delivery</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Add environment variable for API base URL.</label></li>
+          <li><label><input type="checkbox"> Build React in production mode.</label></li>
+          <li><label><input type="checkbox"> Configure SPA route fallback.</label></li>
+          <li><label><input type="checkbox"> Pin Node/npm versions and use lockfiles.</label></li>
+          <li><label><input type="checkbox"> Separate staging and production.</label></li>
+          <li><label><input type="checkbox"> Add deployment smoke tests and rollback capability.</label></li>
+        </ul>
+
+        <h3>Testing</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Unit test validation and status transitions.</label></li>
+          <li><label><input type="checkbox"> Integration test order/booking persistence.</label></li>
+          <li><label><input type="checkbox"> Integration test authentication and authorization.</label></li>
+          <li><label><input type="checkbox"> Browser test landing, menu, booking, ordering, and owner flows.</label></li>
+          <li><label><input type="checkbox"> Test invalid, oversized, concurrent, and duplicate requests.</label></li>
+          <li><label><input type="checkbox"> Test mobile, desktop, English, and Bengali flows.</label></li>
+        </ul>
+
+        <h3>Suggested environment variables</h3>
+        <table><thead><tr><th>Variable</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>NODE_ENV</code></td><td>Environment mode</td></tr>
+          <tr><td><code>PORT</code></td><td>Express listening port</td></tr>
+          <tr><td><code>DATABASE_URL</code></td><td>Persistent database connection</td></tr>
+          <tr><td><code>CLIENT_ORIGINS</code></td><td>Approved CORS origins</td></tr>
+          <tr><td><code>SESSION_SECRET</code></td><td>Authenticated sessions</td></tr>
+          <tr><td><code>LOG_LEVEL</code></td><td>Application logging level</td></tr>
+        </tbody></table>
+
+        <h3>Launch sequence</h3>
+        <ol>
+          <li>Deploy database and run migrations.</li>
+          <li>Deploy API to staging and verify health checks.</li>
+          <li>Create owner credentials through a secure process.</li>
+          <li>Deploy frontend with the staging API URL.</li>
+          <li>Run automated API/browser tests.</li>
+          <li>Deploy production API and frontend.</li>
+          <li>Run production smoke tests and verify monitoring.</li>
+          <li>Complete a backup restore test and document recovery time.</li>
+        </ol>
+      </section>
+
+      <section id="runbook">
+        <h2>Operations Runbook</h2>
+        <h3>Local startup</h3>
+        <pre>Backend:
+cd server
+npm install
+npm start
+
+Frontend:
+cd client
+npm install
+npm start</pre>
+        <p>Backend: <code>http://localhost:5000</code>. Frontend: normally <code>http://localhost:3000</code>, or a later free port if 3000 is occupied.</p>
+
+        <h3>Local smoke test</h3>
+        <ol>
+          <li>Open <code>/</code> and verify restaurant details.</li>
+          <li>Open <code>/menu</code> and confirm items load.</li>
+          <li>Submit a table booking and inspect it in the owner dashboard.</li>
+          <li>Submit an order and verify status/amount updates.</li>
+          <li>Restart the backend and confirm that all records disappear; this is expected in the prototype.</li>
+        </ol>
+
+        <h3>Backend unavailable</h3>
+        <ol>
+          <li>Verify process and configured port.</li>
+          <li>Review startup/runtime logs.</li>
+          <li>Check frontend API base configuration.</li>
+          <li>Remember that restarting current in-memory service loses all records.</li>
+        </ol>
+
+        <h3>Unexpected or unauthorized records</h3>
+        <ol>
+          <li>Disable public or owner access.</li>
+          <li>Preserve logs and evidence.</li>
+          <li>Review access logs and authentication state.</li>
+          <li>Revoke sessions and rotate credentials.</li>
+        </ol>
+
+        <div class="danger"><strong>Prototype password warning:</strong> <code>kishore2025</code> is hardcoded in the React source. It must be removed and replaced before any production release.</div>
+
+        <h3>Backup and restore</h3>
+        <p>The current prototype has no supported backup or restore process. Before production: enforce database schedules, set retention, test restoration in non-production, and record restoration time and data-loss assumptions.</p>
+      </section>
+
+      <section>
+        <h2>Reviewer Sign-off</h2>
+        <table>
+          <thead><tr><th>Reviewer</th><th>Area</th><th>Decision</th><th>Date / Notes</th></tr></thead>
+          <tbody>
+            <tr><td>&nbsp;</td><td>Security</td><td>☐ Approved ☐ Rejected ☐ Needs changes</td><td>&nbsp;</td></tr>
+            <tr><td>&nbsp;</td><td>Data / privacy</td><td>☐ Approved ☐ Rejected ☐ Needs changes</td><td>&nbsp;</td></tr>
+            <tr><td>&nbsp;</td><td>Application engineering</td><td>☐ Approved ☐ Rejected ☐ Needs changes</td><td>&nbsp;</td></tr>
+            <tr><td>&nbsp;</td><td>Operations</td><td>☐ Approved ☐ Rejected ☐ Needs changes</td><td>&nbsp;</td></tr>
+            <tr><td>&nbsp;</td><td>Product/owner</td><td>☐ Approved ☐ Rejected ☐ Needs changes</td><td>&nbsp;</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><strong>Final production decision:</strong> Hold release until all P0 blockers and relevant P1 controls are completed and evidence is attached.</div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="print-actions"><button type="button" onclick="window.print()">Print / Save PDF</button></div>
+<script>
+  const checkboxes = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'));
+  const progress = document.getElementById('progress');
+  const progressText = document.getElementById('progressText');
+  function updateProgress() {
+    const checked = checkboxes.filter(item => item.checked).length;
+    const percentage = checkboxes.length ? Math.round((checked / checkboxes.length) * 100) : 0;
+    progress.style.width = percentage + '%';
+    progressText.textContent = checked + ' of ' + checkboxes.length + ' checklist items reviewed (' + percentage + '%)';
+  }
+  checkboxes.forEach(item => item.addEventListener('change', updateProgress));
+  updateProgress();
+</script>
+</body>
+</html>
